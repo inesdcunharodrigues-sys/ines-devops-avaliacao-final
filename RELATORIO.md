@@ -1,10 +1,8 @@
 # Relatorio de evidencias - Trabalho Pratico Integrador 01-06
 
 Nome: Inês da Cunha Rodrigues   Data: 26/11/2026
-URL do repositorio Git: ____________________________
+URL do repositorio Git: https://github.com/inesdcunharodrigues-sys/ines-devops-avaliacao-final
 
-## E01 - Ambiente (1 valor)
-Comandos e versoes observadas:
 
 ## E01 - Ambiente (1 valor)
 
@@ -284,17 +282,342 @@ Após confirmar que a pasta ainda não continha um
 repositório Git, foi realizada a sua inicialização
 para permitir o controlo de versões do projeto.
 
+Preparação e criação do primeiro commit:
+
+Comandos executados:
+- `git branch -M main`
+- `git add .`
+- `git commit -m "feat: ambiente integrador funcional"`
+
+Foi necessário configurar a identidade do autor
+(Ines) localmente no repositório através do git config.
+
+Resultado:
+`[main (root-commit) c6fcb3e] feat: ambiente integrador funcional`
+
+Hash do primeiro commit: c6fcb3e
+
+Foi criada a primeira versão funcional do projeto
+na branch principal main.
 
 
+Criação da branch de correção:
+
+Comando executado:
+`git switch -c fix/health-info`
+
+Resultado:
+`Switched to a new branch 'fix/health-info'`
+
+Foi criada uma branch de correção para desenvolver
+e testar alterações à API sem modificar diretamente
+a branch principal main.
+Alteração da API e validação dos testes:
+
+- app.py: adicionado o campo "team": "support"
+  à resposta do endpoint /health.
+- tests/test_app.py: adicionada a asserção
+  correspondente no teste test_health.
+
+Comandos executados:
+- `python -m venv .venv`
+- `.\.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-dev.txt`
+- `.\.venv\Scripts\python.exe -m pytest -q`
+
+Resultado:
+`2 passed, 1 warning in 1.79s`
+
+Os dois testes automatizados passaram com sucesso,
+confirmando que a alteração à API não comprometeu
+o funcionamento da aplicação.
 
 
+Commit da correção:
+
+Comandos executados:
+- `git add app.py tests/test_app.py`
+- `git commit -m "fix: acrescentar identificacao no health"`
+
+Resultado:
+`[fix/health-info ad8ce45] fix: acrescentar identificacao no health`
+
+Hash do commit da correção: ad8ce45
+
+As alterações à API e ao teste automatizado foram
+registadas na branch fix/health-info.
+
+Integração da branch de correção:
+
+Comandos executados:
+- `git switch main`
+- `git merge fix/health-info`
+
+Resultado:
+- `Updating c6fcb3e..ad8ce45`
+- `Fast-forward`
+- `2 files changed, 3 insertions(+), 2 deletions(-)`
+
+A branch fix/health-info foi integrada na branch
+principal main através de um merge fast-forward,
+sem conflitos.
+
+Criação da tag e validação do histórico Git:
+
+Comandos executados:
+- `git tag -a v1.0.0 -m "Release integrador 1.0.0"`
+- `git log --oneline --graph --decorate -6`
+
+Resultado:
+* ad8ce45 (HEAD -> main, tag: v1.0.0, fix/health-info) fix: acrescentar identificacao no health
+* c6fcb3e feat: ambiente integrador funcional
+
+A tag anotada v1.0.0 foi criada com sucesso.
+O histórico Git confirma a integração da branch
+fix/health-info na branch principal main e a
+identificação da versão funcional da aplicação.
+
+Publicação no repositório remoto:
+
+Comandos executados:
+- `git remote add origin` (com o URL do repositório)
+- `git remote -v`
+- `git ls-files`
+- `git push -u origin main`
+
+Resultado:
+- `main -> main`
+- `branch 'main' set up to track 'origin/main'.`
+
+A branch principal main foi publicada com sucesso
+no repositório remoto GitHub.
+Publicação da tag:
+
+Comando executado:
+`git push origin v1.0.0`
+
+Resultado:
+`[new tag] v1.0.0 -> v1.0.0`
+
+A tag anotada v1.0.0 foi publicada com sucesso no
+repositório remoto, permitindo identificar a versão
+funcional da aplicação.
+
+Conclusão:
+Foi realizado o controlo de versões da aplicação,
+com criação de uma branch de correção, validação dos
+testes, integração na branch principal e publicação
+do histórico e da tag no GitHub.
+
+
+________________________________________________________________________________________________________-
 
 ## E06 - Jenkins SUCCESS (4 valores)
 URL/numero do build, etapas e identificador da imagem construida:
+Configuração da pipeline Jenkins:
+
+O Jenkinsfile foi completado com as três etapas
+previstas no enunciado:
+
+- Checkout: obtenção do código do repositório Git.
+- Tests: criação do ambiente virtual, instalação
+  das dependências e execução dos testes automatizados.
+- Docker Build: construção da imagem Docker com uma
+  tag associada ao número do build e verificação
+  do identificador da imagem.
+
+Comandos executados:
+- `git add Jenkinsfile`
+- `git commit -m "feat: configurar pipeline Jenkins"`
+
+Resultado:
+`[main 85644d7] feat: configurar pipeline Jenkins`
+
+Hash do commit: 85644d7
+
+Publicação do Jenkinsfile:
+
+Comando executado:
+`git push origin main`
+
+Resultado:
+`ad8ce45..85644d7 main -> main`
+
+O Jenkinsfile atualizado foi publicado com sucesso
+no repositório remoto, ficando disponível para
+a execução da pipeline Jenkins.
+
+Configuração do Job Jenkins:
+
+- Nome: ines-devops-avaliacao-final
+- Tipo: Pipeline script from SCM
+- SCM: Git
+- Branch: */main
+- Script Path: Jenkinsfile
+- Agente Linux: ci-python-docker
+
+Foi reutilizada a infraestrutura Jenkins da ficha
+anterior, tendo sido criado um novo Job exclusivamente
+para a avaliação final.
+
+A pipeline foi configurada para obter o Jenkinsfile
+diretamente do repositório remoto GitHub.
+
+Diagnóstico e correção da infraestrutura Jenkins:
+
+Na primeira execução (build #1), as etapas Checkout
+e Tests foram concluídas com sucesso, mas a etapa
+Docker Build falhou com o erro "docker: not found"
+e código de saída 127.
+
+Após investigação, verificou-se que o pacote
+docker.io estava instalado, mas o docker-cli
+não estava disponível no agente.
+
+A correção consistiu em adicionar o pacote
+docker-cli ao Dockerfile.agent da infraestrutura
+Jenkins, reconstruir a imagem e recriar o agente.
+
+A validação através do comando docker version
+confirmou a comunicação entre o cliente Docker
+(26.1.5) e o motor Docker (28.5.2).
+
+Execução bem-sucedida da pipeline:
+
+Build: #2
+
+URL:
+http://localhost:8080/job/ines-devops-avaliacao-final/2/
+
+Resultados das etapas:
+- Checkout: SUCCESS
+- Tests: SUCCESS
+- Docker Build: SUCCESS
+
+Tag da imagem: natixis-support:ci-2
+
+Identificador da imagem:
+sha256:96f51251d941ec47317650564620da2729a39034c3dd33d844d64d7e5391134a
+
+Resultado final:
+`Finished: SUCCESS`
+
+Conclusão:
+Após a correção da infraestrutura do agente Jenkins,
+a pipeline executou com sucesso as três etapas,
+confirmando a integração com o GitHub, a validação
+dos testes automatizados e a construção da imagem Docker.
+
+__________________________________________________________________________________________________
+
 
 ## E07 - Jenkins FAILURE e recuperacao (2 valores)
 Build FAILURE, etapa que falhou e excerto relevante do log; build SUCCESS apos correcao:
 
+Preparação da falha controlada:
+
+Foi alterada temporariamente a asserção do teste
+test_health, substituindo o estado esperado "ok"
+por "offline", sem alterar o código da API.
+
+Comandos executados:
+- `git add tests/test_app.py`
+- `git commit -m "test: simular falha controlada no health"`
+
+Resultado:
+`[main d506111] test: simular falha controlada no health`
+
+Hash do commit: d506111
+
+Publicação da falha controlada:
+
+Comando executado:
+`git push origin main`
+
+O commit com a alteração temporária do teste
+foi publicado no repositório remoto, ficando
+disponível para a próxima execução da pipeline.
+
+Resultado:
+`85644d7..d506111 main -> main`
+
+Execução da falha controlada:
+
+Build: #3
+
+URL:
+http://localhost:8080/job/ines-devops-avaliacao-final/3/
+
+Resultados das etapas:
+- Checkout: SUCCESS
+- Tests: FAILURE
+- Docker Build: SKIPPED
+
+Excertos relevantes dos logs:
+- `AssertionError: assert 'ok' == 'offline'`
+- `1 failed, 1 passed, 1 warning in 1.01s`
+- `Stage "Docker Build" skipped due to earlier failure(s)`
+- `ERROR: script returned exit code 1`
+- `Finished: FAILURE`
+
+A pipeline identificou a falha intencional no teste
+test_health e impediu a construção da imagem Docker,
+demonstrando a importância dos testes automatizados
+no processo de integração contínua.
+
+Correção da falha controlada:
+
+Foi reposta a asserção correta no teste test_health,
+substituindo o estado esperado "offline" por "ok".
+
+Comandos executados:
+- `git add tests/test_app.py`
+- `git commit -m "fix: repor teste health correto"`
+
+Resultado:
+`[main b185a21] fix: repor teste health correto`
+
+Hash do commit da correção: b185a21
+
+A correção foi registada no Git, preservando o
+histórico da falha controlada.
+
+Publicação da correção:
+
+Comando executado:
+`git push origin main`
+
+Resultado:
+`d506111..b185a21 main -> main`
+
+O commit com a correção do teste foi publicado
+com sucesso no repositório remoto, ficando
+disponível para uma nova execução da pipeline.
+
+Validação da recuperação da pipeline:
+
+Build: #4
+
+URL:
+http://localhost:8080/job/ines-devops-avaliacao-final/4/
+
+Resultados das etapas:
+- Checkout: SUCCESS
+- Tests: SUCCESS
+- Docker Build: SUCCESS
+
+Tag da imagem: natixis-support:ci-4
+
+Resultado final:
+`Finished: SUCCESS`
+
+Conclusão:
+A reposição da asserção correta permitiu recuperar
+a pipeline de integração contínua. Ficou demonstrado
+que a pipeline impede a construção da imagem quando
+os testes falham e retoma o funcionamento após a
+correção, mantendo o histórico dos builds e commits.
+
+_______________________________________________________________________________________________
 ## Verificacao final
-[ ] Dockerfile [ ] compose.yaml [ ] app.py [ ] tests/ [ ] Jenkinsfile
-[ ] Historico Git [ ] Tag v1.0.0 [ ] Evidencias E01-E07
+[X ] Dockerfile [X ] compose.yaml [ X] app.py [ X] tests/ [ X] Jenkinsfile
+[ X] Historico Git [X ] Tag v1.0.0 [X ] Evidencias E01-E07
